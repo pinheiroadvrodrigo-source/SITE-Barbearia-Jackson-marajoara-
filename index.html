@@ -762,6 +762,16 @@ h1,h2,h3{color:#f7f4ee}
 @keyframes parcBlink{0%,100%{transform:scale(1);filter:brightness(1);box-shadow:0 0 0 0 rgba(37,211,102,.7),0 10px 28px rgba(19,168,69,.45)}50%{transform:scale(1.05);filter:brightness(1.18);box-shadow:0 0 0 14px rgba(37,211,102,0),0 10px 28px rgba(19,168,69,.45)}}
 @media (max-width:520px){.parc-btn{padding:14px 22px;gap:10px}.parc-btn b{font-size:.95rem}}
 @media (prefers-reduced-motion:reduce){.parc-btn{animation:none}}
+
+/* ===== chatbot: cabe inteiro na tela do celular (iPhone/WhatsApp) ===== */
+.cb{display:flex;flex-direction:column;top:calc(env(safe-area-inset-top,0px) + 138px);bottom:auto;height:min(560px,calc(100vh - 160px));max-height:none}
+@supports (height:100dvh){.cb{height:min(560px,calc(100dvh - 160px))}}
+@media (max-width:520px){
+  .cb{top:calc(env(safe-area-inset-top,0px) + 70px)!important;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;height:auto!important;max-height:none!important}
+}
+.cb-quick{flex:none!important}
+.cb-form{flex:none!important}
+.cb-body .cta+.cta{margin-left:6px}
 </style>
 </head>
 <body>
@@ -1480,103 +1490,165 @@ const Cart = (() => {
 const cb = $('#cb'), body = $('#cbBody'), quick = $('#cbQuick'), input = $('#cbInput'), launch = $('#cbLaunch'), teaser = $('#cbTeaser');
 const A = (href, t) => `<a href="${href}" target="_blank" rel="noopener">${t}</a>`;
 const CTA = (href, t) => `<a class="cta" href="${href}" target="_blank" rel="noopener">${t}</a>`;
+const GO = (hash, t) => `<a class="cta" href="${hash}" data-go>${t}</a>`;
 const ADD = id => `<button type="button" class="add" data-add="${id}">+ Adicionar ${byId(id).name}</button>`;
 const ROW = s => `<div class="row"><span>${s.name}${s.min ? `<small>${fmtMin(s.min)}</small>` : ''}</span><b>${brl(s.price)}</b></div>`;
 const tabela = cat => SERVICES.filter(s => !cat || s.cat === cat).map(ROW).join('');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const telFmt = n => { const d = String(n || '').replace(/\D/g, '').replace(/^55/, ''); return d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d; };
+
+/* nome do cliente: guardado no aparelho e usado também no carrinho */
+let nome = '';
+try { nome = (localStorage.getItem('marajoaraNome') || '').trim().split(/\s+/)[0] || ''; } catch (_) {}
+const nm = () => nome ? `, ${esc(nome)}` : '';
+const NM = () => nome ? `${esc(nome)}, ` : '';
+const setNome = v => {
+  nome = v;
+  try { localStorage.setItem('marajoaraNome', v); } catch (_) {}
+  const f = $('#cfName'); if (f && !f.value.trim()) { f.value = v; f.dispatchEvent(new Event('input')); }
+};
+const wa = msg => waURL(nome ? msg.replace(/^Olá!/, `Olá! Meu nome é ${nome}.`) : msg);
+const waAg = () => wa('Olá! Vim pelo site da Barbearia Marajoara e quero agendar um horário.');
+const waSunne = () => waURL(`Olá!${nome ? ` Meu nome é ${nome}.` : ''} Vi no site da Barbearia Marajoara e quero solicitar meu desconto de energia da Sunne.`);
+
 const FAQ = [
-  { id: 'precos', label: '💈 Preços', keys: ['preco', 'valor', 'quanto', 'custa', 'tabela', 'r$', 'caro', 'barato', 'cardapio', 'lista'],
-    a: () => `Nossa tabela completa:${tabela()}<br>Quer montar seu atendimento? É só tocar em <b>Adicionar</b> no serviço ou me dizer qual corte quer. ${CTA(waLink, 'Agendar no WhatsApp')}` },
-  { id: 'cortes', label: '✂️ Cortes', keys: ['corte', 'cortes', 'cabelo', 'degrade', 'fade', 'tipo de corte', 'estilo'],
-    a: () => `Nossos cortes:${tabela('cortes')}<br>Na dúvida, o <b>Corte do Jaca</b> é a assinatura da casa 😉 ${ADD('jaca')}` },
-  { id: 'cor', label: '✨ Luzes e platinado', keys: ['quimica', 'pintar', 'tinta', 'cor ', 'colorir'],
-    a: () => `Química com cuidado e produto de qualidade:${tabela('cor')}<br>Os dois já incluem o corte e levam cerca de 1h30, então reserve um tempinho. ${ADD('platinado')}${ADD('luzes')}` },
+  { id: 'agendar', label: '📅 Agendar', keys: ['agendar', 'agenda', 'marcar', 'horario livre', 'reserva', 'vaga', 'hoje', 'amanha', 'atende', 'encaixe', 'cortar o cabelo'],
+    a: () => `Bora${nm()}! É rapidinho, em 3 passos:<br>1️⃣ Escolha os serviços (botão <b>Adicionar</b>)<br>2️⃣ No carrinho, diga o dia e o período${nome ? '' : ' e seu nome'}<br>3️⃣ Toque em <b>Enviar pedido no WhatsApp</b>, a mensagem já vai pronta com o total e o tempo.<br>Se preferir, fale direto com a gente: ${CTA(waAg(), 'Agendar no WhatsApp')}` },
+  { id: 'precos', label: '💈 Preços', keys: ['preco', 'valor', 'quanto', 'custa', 'tabela', 'r$', 'caro', 'barato', 'cardapio', 'lista', 'servicos'],
+    a: () => `Claro${nm()}! Nossa tabela completa:${tabela()}<br>Quer montar seu atendimento? Toque em <b>Adicionar</b> no serviço ou me diga qual corte você quer. ${CTA(waAg(), 'Agendar no WhatsApp')}` },
+  { id: 'cortes', label: '✂️ Cortes', keys: ['corte', 'cortes', 'cabelo', 'degrade', 'fade', 'tipo de corte', 'estilo', 'qual corte', 'indica', 'recomenda', 'sugest'],
+    a: () => `${nome ? `${esc(nome)}, olha` : 'Olha'} os nossos cortes:${tabela('cortes')}<br>Na dúvida, o <b>Corte do Jaca</b> é a assinatura da casa 😉 ${ADD('jaca')}` },
+  { id: 'energia', label: '⚡ Desconto de energia', keys: ['energia', 'sunne', 'conta de luz', 'conta de energia', 'desconto', 'beneficio', 'parceir', 'solar', 'portabilidade', 'equatorial'],
+    a: () => `${NM()}a Marajoara é parceira da <b>Sunne Energia</b> ⚡<br>Você pode ter <b>até 20% de desconto</b> na sua conta de energia:<br>• sem instalar placas no imóvel<br>• sem investimento inicial<br>• portabilidade grátis (Lei Federal nº 14.300/2022)<br>Toque abaixo e solicite seu benefício agora mesmo: ${CTA(waSunne(), 'Solicitar meu desconto de energia')}${GO('#parceiro', 'Ver a arte da parceria')}` },
+  { id: 'endereco', label: '📍 Localização', keys: ['onde', 'endereco', 'local', 'fica', 'chegar', 'rota', 'mapa', 'maps', 'rua', 'bairro', 'localiza', 'gps'],
+    a: () => CONFIG.endereco ? `Estamos na <b>${CONFIG.endereco}</b>${nm()}. ${CTA(mapsLink, '📍 Abrir rota no Maps')}` : (CONFIG.mapsUrl ? `${nome ? `${esc(nome)}, a` : 'A'} Barbearia Marajoara está no Google Maps! Toque abaixo para ver a localização e traçar a rota. ${CTA(mapsLink, '📍 Abrir no Google Maps')}` : `Chama a gente no WhatsApp que mandamos a localização certinha${nm()}! ${CTA(wa('Olá! Vim pelo site da Barbearia Marajoara e quero a localização.'), 'Pedir localização')}`) },
+  { id: 'cor', label: '✨ Luzes e platinado', keys: ['quimica', 'pintar', 'tinta', 'cor ', 'colorir', 'nevar'],
+    a: () => `Química com cuidado e produto de qualidade${nm()}:${tabela('cor')}<br>Os dois já incluem o corte e levam cerca de 1h30, então reserve um tempinho. ${ADD('platinado')}${ADD('luzes')}` },
   { id: 'barba', label: '🧔 Barba e pele', keys: ['cuidado', 'facial', 'hidrat'],
-    a: () => `Para a barba e o rosto:${tabela('barba')}<br>Dica: corte + barba simples a partir de <b>${brl(45)}</b>. ${ADD('barba')}${ADD('barboterapia')}` },
-  { id: 'agendar', label: '📅 Agendar', keys: ['agendar', 'agenda', 'marcar', 'horario livre', 'reserva', 'vaga', 'hoje', 'amanha', 'atende'],
-    a: () => `É rapidinho! Escolha os serviços no site (botão <b>Adicionar</b>), informe seu nome, dia e período no carrinho e toque em <b>Enviar pedido no WhatsApp</b>. A mensagem já vai prontinha com o total. ${CTA(waLink, 'Chamar no WhatsApp')}` },
+    a: () => `Para a barba e o rosto${nm()}:${tabela('barba')}<br>Dica: corte social + barba simples sai por <b>${brl(45)}</b>. ${ADD('barba')}${ADD('barboterapia')}` },
+  { id: 'combo', label: '🔥 Combos', keys: ['combo', 'pacote', 'corte e barba', 'corte + barba', 'completo', 'promo'],
+    a: () => `Monte o seu combo${nm()}, o carrinho soma tudo pra você:<div class="row"><span>Social + Barba<small>50 min</small></span><b>${brl(45)}</b></div><div class="row"><span>Mid Fade + Barba<small>50 min</small></span><b>${brl(50)}</b></div><div class="row"><span>Corte do Jaca + Barboterapia<small>55 min</small></span><b>${brl(60)}</b></div><div class="row"><span>Navalhado + Limpeza de pele<small>55 min</small></span><b>${brl(70)}</b></div>${ADD('midfade')}${ADD('barba')}` },
   { id: 'tempo', label: '⏱️ Tempo', keys: ['tempo', 'demora', 'minuto', 'duracao', 'leva', 'rapido'],
     a: () => `Tempo médio de cada serviço:${SERVICES.filter(s => s.min).map(s => `<div class="row"><span>${s.name}</span><b>${fmtMin(s.min)}</b></div>`).join('')}<br>Os mais rápidos são o <b>Taper Fade</b> e o <b>Degradê Militar</b>, com 25 min.` },
-  { id: 'combo', label: '🔥 Combos', keys: ['combo', 'pacote', 'corte e barba', 'corte + barba', 'completo', 'promo', 'desconto'],
-    a: () => `Monte o seu combo, o carrinho soma tudo pra você:<div class="row"><span>Social + Barba<small>50 min</small></span><b>${brl(45)}</b></div><div class="row"><span>Mid Fade + Barba<small>50 min</small></span><b>${brl(50)}</b></div><div class="row"><span>Corte do Jaca + Barboterapia<small>55 min</small></span><b>${brl(60)}</b></div><div class="row"><span>Navalhado + Limpeza de pele<small>55 min</small></span><b>${brl(70)}</b></div>${ADD('midfade')}${ADD('barba')}` },
-  { id: 'kids', label: '👦 Kids', keys: ['kid', 'crianca', 'filho', 'infantil', 'menino', 'bebe', 'pequeno', 'moleque'],
-    a: () => `Atendemos a criançada sim! 🧒 Corte com paciência e estilo. Dá uma olhada no nosso catálogo de referências na seção <b>Kids</b> do site e mostre o modelo pro barbeiro. ${CTA(waURL('Olá! Vim pelo site da Barbearia Marajoara e quero agendar um corte kids.'), 'Agendar corte kids')}` },
-  { id: 'endereco', label: '📍 Endereço', keys: ['onde', 'endereco', 'local', 'fica', 'chegar', 'rota', 'mapa', 'rua', 'bairro', 'localiza'],
-    a: () => CONFIG.endereco ? `Estamos na <b>${CONFIG.endereco}</b>. ${CTA(mapsLink, 'Abrir rota no Maps')}` : (CONFIG.mapsUrl ? `A Barbearia Marajoara está no Google Maps! Toque abaixo para ver a localização e traçar a rota. ${CTA(mapsLink, '📍 Abrir no Google Maps')}` : `Chama a gente no WhatsApp que mandamos a localização certinha pra você! ${CTA(waLink, 'Pedir localização')}`) },
-  { id: 'horarios', label: '🕐 Horários', keys: ['abre', 'fecha', 'funciona', 'aberto', 'domingo', 'sabado', 'segunda', 'feriado', 'expediente'],
-    a: () => CONFIG.horarios ? `Funcionamos: <b>${CONFIG.horarios}</b>. Para garantir sua vaga, agende antes. ${CTA(waLink, 'Agendar')}` : `Os horários livres do dia a gente confirma pelo WhatsApp, rapidinho. ${CTA(waLink, 'Ver horários')}` },
-  { id: 'pagamento', label: '💳 Pagamento', keys: ['pag', 'pix', 'cartao', 'debito', 'credito', 'dinheiro', 'parcel'],
-    a: () => `Aceitamos Pix, cartão de débito e crédito e dinheiro. Qualquer dúvida é só chamar a gente.` },
+  { id: 'kids', label: '👦 Kids', keys: ['kid', 'crianca', 'filho', 'infantil', 'menino', 'bebe', 'pequeno', 'moleque', 'sobrinho', 'neto'],
+    a: () => `Atendemos a criançada sim${nm()}! 🧒 Corte com paciência, conversa e estilo. No catálogo <b>Kids</b> tem referências como Buzz cut fade, Two block, French crop, Soft mullet, Drop fade, Pompadour taper, Spiky faux hawk e Curly wolf cut. É só escolher e mostrar pro barbeiro. ${GO('#kids', 'Ver catálogo kids')}${CTA(wa('Olá! Vim pelo site da Barbearia Marajoara e quero agendar um corte kids.'), 'Agendar corte kids')}` },
   { id: 'kit', label: '🛍️ Kit', keys: [],
     a: () => `O <b>Kit 3 vidros e 1 Vitamina Pants</b> sai por <b>${brl(250)}</b>. É para manter o tratamento e o cuidado em casa entre uma visita e outra. ${ADD('kit')}` },
-  { id: 'historia', label: '🏆 Nossa história', keys: ['historia', 'desde', 'quando', 'anos', 'tempo de casa', 'marajoara', 'dono', 'quem'],
-    a: () => `A Barbearia Marajoara está de portas abertas desde <b>2017</b>, são ${anos} anos cuidando do visual da rapaziada com atendimento de casa e acabamento de respeito. 💈` },
+  { id: 'videos', label: '🎬 Vídeos e fotos', keys: ['video', 'foto', 'galeria', 'trabalho', 'resultado', 'antes e depois', 'reels', 'portfolio', 'ver corte'],
+    a: () => `Dá uma olhada no nosso trabalho${nm()}! Na <b>Galeria</b> tem fotos dos cortes e da casa, e em <b>Vídeos</b> tem o dia a dia da Marajoara, da navalha ao acabamento. ${GO('#galeria', 'Ver galeria')}${GO('#videos', 'Ver vídeos')}` },
+  { id: 'espaco', label: '🛋️ O espaço', keys: ['espaco', 'ambiente', 'estrutura', 'lugar', 'cadeira', 'musica', 'toalha quente', 'produto profissional'],
+    a: () => `Um ambiente pensado pra você relaxar${nm()}: cadeira confortável, luz certa, música boa, toalha quente, produtos profissionais e aquele papo de barbearia. ${GO('#espaco', 'Ver o espaço')}` },
+  { id: 'horarios', label: '🕐 Horários', keys: ['abre', 'fecha', 'funciona', 'aberto', 'domingo', 'sabado', 'segunda', 'feriado', 'expediente', 'horario'],
+    a: () => CONFIG.horarios ? `Funcionamos: <b>${CONFIG.horarios}</b>. Para garantir sua vaga, agende antes${nm()}. ${CTA(waAg(), 'Agendar')}` : `${nome ? `${esc(nome)}, os` : 'Os'} horários livres do dia a gente confirma pelo WhatsApp, rapidinho. ${CTA(wa('Olá! Vim pelo site da Barbearia Marajoara e quero saber os horários livres.'), 'Ver horários livres')}` },
+  { id: 'pagamento', label: '💳 Pagamento', keys: ['pag', 'pix', 'cartao', 'debito', 'credito', 'dinheiro', 'parcel'],
+    a: () => `Aceitamos <b>Pix e cartão</b> (débito e crédito)${nm()}. Qualquer dúvida é só chamar a gente. ${CTA(waAg(), 'Chamar no WhatsApp')}` },
+  { id: 'historia', label: '🏆 Nossa história', keys: ['historia', 'desde', 'quando', 'anos', 'tempo de casa', 'dono', 'quem', 'fundador', 'familia'],
+    a: () => `A Barbearia Marajoara está de portas abertas desde <b>2017</b>: são ${anos} anos e mais de <b>200 serviços</b> cuidando do visual da galera com atendimento de casa e acabamento de respeito. Aqui cliente vira família 💈` },
   { id: 'contato', label: '📲 Contato', keys: ['whats', 'zap', 'contato', 'telefone', 'ligar', 'falar', 'numero', 'atendente', 'humano', 'pessoa', 'insta'],
-    a: () => `Fale com a gente pelo ${A(waLink, 'WhatsApp')}${CONFIG.instagram ? ` ou pelo ${A(CONFIG.instagram, 'Instagram')}` : ''}. ${CTA(waLink, 'Chamar no WhatsApp')}` }
+    a: () => `Fale com a gente pelo WhatsApp${CONFIG.whatsBarbearia ? ` <b>${telFmt(CONFIG.whatsBarbearia)}</b>` : ''}${CONFIG.instagram ? ` ou pelo ${A(CONFIG.instagram, 'Instagram')}` : ''}${nm()}. ${CTA(waAg(), 'Chamar no WhatsApp')}` }
 ];
-const ORDER = ['precos', 'cortes', 'agendar', 'cor', 'barba', 'combo', 'tempo', 'kids', 'kit', 'endereco', 'horarios', 'pagamento', 'historia', 'contato'];
+const ORDER = ['agendar', 'precos', 'cortes', 'energia', 'endereco', 'combo', 'cor', 'barba', 'tempo', 'kids', 'videos', 'kit', 'espaco', 'horarios', 'pagamento', 'historia', 'contato'];
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-let started = false;
+let started = false, askingName = false;
 
 function addMsg(html, who) {
   const m = document.createElement('div'); m.className = 'msg ' + who; m.innerHTML = html; body.appendChild(m); body.scrollTop = body.scrollHeight; return m;
 }
 function botSay(html, delay = 650) {
   const t = document.createElement('div'); t.className = 'msg bot typing'; t.innerHTML = '<i></i><i></i><i></i>'; body.appendChild(t); body.scrollTop = body.scrollHeight;
-  return new Promise(r => setTimeout(() => { t.remove(); addMsg(html, 'bot'); r(); }, reduce ? 50 : delay));
+  return new Promise(r => setTimeout(() => { t.remove(); addMsg(html, 'bot'); r(); }, reduce ? 50 : Math.min(delay, 1400)));
 }
 function renderQuick() {
   quick.innerHTML = '';
   ORDER.forEach(id => { const f = FAQ.find(x => x.id === id); const b = document.createElement('button'); b.type = 'button'; b.textContent = f.label; b.addEventListener('click', () => ask(f.label, f)); quick.appendChild(b); });
 }
 function matchServices(n) {
-  // retorna serviços citados pelo nome na pergunta
   const found = [];
   SERVICES.forEach(s => { if (s.keys.some(k => n.includes(norm(k)))) found.push(s); });
-  // "barba simples" e "barboterapia" contêm "barba": evita duplicar
   if (found.some(s => s.id === 'barboterapia') && !/barba simples|barba normal/.test(n)) return found.filter(s => s.id !== 'barba');
   return found;
 }
-function serviceAnswer(list) {
+function serviceAnswer(list, querAgendar) {
+  const names = list.map(s => s.name).join(' + ');
+  const ag = CTA(wa(`Olá! Vim pelo site da Barbearia Marajoara e quero agendar: ${names}.`), `Agendar ${list.length === 1 ? list[0].name : 'esses serviços'} no WhatsApp`);
   if (list.length === 1) {
     const s = list[0];
-    return `<b>${s.name}</b>: ${brl(s.price)}${s.min ? ` · ⏱ ${fmtMin(s.min)}` : ''}<br>${s.desc}<br>${Cart.has(s.id) ? '✅ Já está no seu carrinho.' : ADD(s.id)}`;
+    return `${querAgendar ? `Show${nm()}! Vamos agendar.<br>` : (nome ? `${esc(nome)}, olha só:<br>` : '')}<b>${s.name}</b>: ${brl(s.price)}${s.min ? ` · ⏱ ${fmtMin(s.min)}` : ''}<br>${s.desc}<br>${Cart.has(s.id) ? '✅ Já está no seu carrinho.' : ADD(s.id)}${ag}`;
   }
   const sum = list.reduce((a, s) => a + s.price, 0), mins = list.reduce((a, s) => a + s.min, 0);
-  return `Anotado! Olha os valores:${list.map(ROW).join('')}<div class="row"><span><b>Total</b>${mins ? `<small>${fmtMin(mins)}</small>` : ''}</span><b>${brl(sum)}</b></div>${list.filter(s => !Cart.has(s.id)).map(s => ADD(s.id)).join('')}`;
+  return `Anotado${nm()}! Olha os valores:${list.map(ROW).join('')}<div class="row"><span><b>Total</b>${mins ? `<small>${fmtMin(mins)}</small>` : ''}</span><b>${brl(sum)}</b></div>${list.filter(s => !Cart.has(s.id)).map(s => ADD(s.id)).join('')}${ag}`;
 }
 function match(n) {
   let best = null, score = 0;
   FAQ.forEach(f => { let s = 0; f.keys.forEach(k => { if (n.includes(norm(k))) s += k.length; }); if (s > score) { score = s; best = f; } });
   return best;
 }
+/* tenta tirar o nome de frases como "meu nome é João", "sou a Ana", "João" */
+function pegaNome(text) {
+  let t = text.trim().replace(/[!.,;:?]+/g, ' ').replace(/\s+/g, ' ');
+  t = t.replace(/^(oi|ola|olá|opa|e ai|e aí|eai|salve|fala|bom dia|boa tarde|boa noite)\s+/i, '');
+  t = t.replace(/^(meu nome (é|e)|me chamo|pode me chamar de|eu sou (o|a)|sou (o|a)|sou|aqui (é|e) (o|a)|é (o|a)|e (o|a))\s+/i, '');
+  const w = t.split(' ')[0] || '';
+  if (!/^[A-Za-zÀ-ÿ'-]{2,20}$/.test(w)) return '';
+  const n = norm(w);
+  if (/^(nao|quero|qual|quanto|onde|como|que|preco|valor|corte|agendar|oi|ola|sim|ok|tudo|bem|obrigad|valeu|teste)/.test(n)) return '';
+  if (matchServices(n).length || (t.split(' ').length > 3)) return '';
+  return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+}
+function pedeNome() {
+  askingName = true; input.placeholder = 'Digite seu nome...';
+  return botSay('Antes de tudo, <b>como posso te chamar?</b> É só digitar seu nome aqui embaixo 👇', 700);
+}
 async function ask(text, f) {
-  addMsg(text.replace(/</g, '&lt;'), 'me');
+  addMsg(esc(text), 'me');
+  if (askingName) {
+    askingName = false; input.placeholder = 'Digite sua dúvida...';
+    const v = f ? '' : pegaNome(text);
+    if (v) { setNome(v); return botSay(`Prazer, <b>${esc(v)}</b>! 🤝 Seja muito bem-vindo à Marajoara.<br>Me diz: em que posso te ajudar? Pode perguntar o preço ou o tempo de qualquer corte, agendar, ver a localização ou pedir seu desconto de energia da Sunne. Os assuntos estão aqui embaixo 👇`, 800); }
+  }
   const n = norm(text);
-  if (f) return botSay(f.a(), 700 + Math.min(800, f.a().length));
-  if (/^(oi|ola|bom dia|boa tarde|boa noite|e ai|eai|salve|fala|opa)\b/.test(n) && n.length < 20) return botSay('Fala, parceiro! 👊 Em que posso te ajudar? Escolha um assunto abaixo ou me pergunte o preço de qualquer corte.');
-  if (/(obrigad|valeu|vlw|show|top|beleza|tmj)/.test(n) && n.length < 25) return botSay('Tamo junto! Qualquer coisa é só chamar. Te esperamos na Marajoara! 💈');
+  if (!f && /(meu nome|me chama|mudar (o )?nome|trocar (o )?nome)/.test(n)) {
+    const v = pegaNome(text);
+    if (v) { setNome(v); return botSay(`Anotado, <b>${esc(v)}</b>! A partir de agora te chamo assim 😉`); }
+    return pedeNome();
+  }
+  if (f) return botSay(f.a(), 700 + Math.min(700, f.a().length));
+  if (/^(oi|ola|bom dia|boa tarde|boa noite|e ai|eai|salve|fala|opa)\b/.test(n) && n.length < 20) return botSay(`Fala${nm()}! 👊 Em que posso te ajudar? Escolha um assunto abaixo ou me pergunte o preço de qualquer corte.`);
+  if (/(obrigad|valeu|vlw|show|top|beleza|tmj)/.test(n) && n.length < 25) return botSay(`Tamo junto${nm()}! Qualquer coisa é só chamar. Te esperamos na Marajoara! 💈`);
+  const energia = FAQ.find(x => x.id === 'energia');
+  if (/(energia|sunne|conta de luz|conta da luz|desconto|beneficio|portabilidade)/.test(n)) return botSay(energia.a(), 900);
   const svc = matchServices(n), faq = match(n);
   const askTime = /(tempo|demora|minuto|duracao|leva)/.test(n);
+  const querAgendar = /(agendar|marcar|quero|reserv|vaga|horario)/.test(n);
   if (svc.length && askTime) return botSay(svc.map(s => `<b>${s.name}</b> leva cerca de <b>${fmtMin(s.min)}</b>.`).join('<br>') + '<br>' + svc.filter(s => !Cart.has(s.id)).map(s => ADD(s.id)).join(''));
   if (faq && faq.id === 'combo') return botSay(faq.a());
-  if (svc.length) return botSay(serviceAnswer(svc), 900);
-  if (faq) return botSay(faq.a(), 700 + Math.min(800, faq.a().length));
-  await botSay(`Boa pergunta! Essa eu prefiro que um dos nossos barbeiros te responda. ${CTA(waLink, 'Falar com a equipe')}<br><br>Ou escolha um dos assuntos abaixo 👇`);
+  if (svc.length) return botSay(serviceAnswer(svc, querAgendar), 900);
+  if (faq) return botSay(faq.a(), 700 + Math.min(700, faq.a().length));
+  await botSay(`Boa pergunta${nm()}! Essa eu prefiro que a nossa equipe te responda direitinho. ${CTA(wa(`Olá! Vim pelo site da Barbearia Marajoara e tenho uma dúvida: ${text}`), 'Perguntar no WhatsApp')}<br><br>Ou escolha um dos assuntos abaixo 👇`);
 }
 body.addEventListener('click', async e => {
   const b = e.target.closest('[data-add]'); if (!b) return;
   const s = byId(b.dataset.add);
-  if (Cart.add(s.id, b)) { b.disabled = true; b.textContent = '✓ Adicionado'; await botSay(`Coloquei <b>${s.name}</b> no seu carrinho 🛒 Quando terminar, toque no carrinho para enviar o pedido no WhatsApp.<br><button type="button" class="add" data-opencart>Ver meu carrinho</button>`, 500); }
+  if (Cart.add(s.id, b)) { b.disabled = true; b.textContent = '✓ Adicionado'; await botSay(`Coloquei <b>${s.name}</b> no seu carrinho${nm()} 🛒 Quando terminar, toque no carrinho para enviar o pedido no WhatsApp.<br><button type="button" class="add" data-opencart>Ver meu carrinho</button>`, 500); }
   else { b.textContent = '✓ Já está no carrinho'; b.disabled = true; }
 });
-body.addEventListener('click', e => { if (e.target.closest('[data-opencart]')) { closeChat(); Cart.open(); } });
+body.addEventListener('click', e => {
+  if (e.target.closest('[data-opencart]')) { closeChat(); Cart.open(); return; }
+  const g = e.target.closest('[data-go]');
+  if (g) { e.preventDefault(); closeChat(); const t = document.querySelector(g.getAttribute('href')); if (t) setTimeout(() => t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }), 150); }
+});
 async function openChat() {
   cb.classList.add('on'); document.body.classList.add('chat-open'); cb.setAttribute('aria-hidden', 'false'); launch.setAttribute('aria-expanded', 'true');
   teaser.classList.remove('on'); $('#cbNotif').hidden = true;
   if (!started) {
     started = true; renderQuick();
-    await botSay('Fala, parceiro! 👊 Bem-vindo à <b>Barbearia Marajoara</b>, desde 2017.', 400);
-    await botSay('Sou o atendimento virtual da casa. Me pergunte o preço ou o tempo de qualquer corte (ex.: <i>"quanto é o platinado?"</i>), monte seu combo ou agende pelo WhatsApp. É só tocar num assunto abaixo 👇', 900);
+    if (nome) {
+      await botSay(`Fala, <b>${esc(nome)}</b>! 👊 Que bom te ver de novo na <b>Barbearia Marajoara</b>.`, 400);
+      await botSay('Em que posso te ajudar hoje? Pergunte o preço ou o tempo de qualquer corte (ex.: <i>"quanto é o platinado?"</i>), agende pelo WhatsApp ou peça seu desconto de energia. Os assuntos estão aqui embaixo 👇', 800);
+    } else {
+      await botSay('Fala! 👊 Bem-vindo à <b>Barbearia Marajoara</b>, desde 2017. Sou o atendimento virtual da casa.', 400);
+      await pedeNome();
+    }
   }
   setTimeout(() => { if (matchMedia('(hover:hover)').matches) input.focus(); }, 400);
 }
