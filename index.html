@@ -780,6 +780,19 @@ h1,h2,h3{color:#f7f4ee}
 .cb-teaser{top:calc(env(safe-area-inset-top,0px) + 130px)!important;font-size:9px!important;padding:2px 7px!important}
 @media (max-width:520px){.cb-teaser{top:calc(env(safe-area-inset-top,0px) + 122px)!important}}
 .cb{top:calc(env(safe-area-inset-top,0px) + 150px)}
+
+/* ===== faixa de números ===== */
+.nums{position:relative;padding:64px 0 56px;text-align:center;background:radial-gradient(ellipse at 50% 0%,rgba(212,166,74,.12),transparent 60%),linear-gradient(180deg,var(--ink),var(--ink-2));border-bottom:1px solid var(--line)}
+.nums-kicker{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-hi);margin:0 0 10px}
+.nums-title{font-family:inherit;font-size:clamp(1.5rem,4vw,2.4rem);margin:0 0 34px;color:#f2f2f2}
+.nums-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;max-width:1040px;margin:0 auto}
+.num{position:relative;padding:26px 12px 22px;border-radius:18px;border:1px solid transparent;background:linear-gradient(#141210,#0e0d0b) padding-box,linear-gradient(135deg,rgba(245,215,122,.75),rgba(168,129,42,.25),rgba(245,215,122,.75)) border-box;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.num b{display:block;font-size:clamp(2rem,4.6vw,3.1rem);line-height:1;font-weight:800;letter-spacing:-.01em}
+.num span{display:block;margin-top:10px;font-weight:700;color:#eee;font-size:.95rem}
+.num small{display:block;margin-top:4px;color:var(--muted);font-size:.78rem}
+.num-hot{transform:translateY(-6px);box-shadow:0 18px 50px rgba(212,166,74,.22)}
+.num-hot::before{content:"★ ★ ★ ★ ★";position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-size:.66rem;letter-spacing:.1em;color:#1a1305;background:var(--gold-grad);padding:3px 10px;border-radius:999px;white-space:nowrap}
+@media (max-width:760px){.nums{padding:48px 0 40px}.nums-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;padding:0 4px}.num-hot{transform:none}}
 </style>
 </head>
 <body>
@@ -837,9 +850,9 @@ h1,h2,h3{color:#f7f4ee}
         <a class="btn btn-ghost" href="#servicos">Ver serviços e preços</a>
       </div>
       <ul class="hero-stats rv" style="--d:1.2s">
-        <li><b>+200</b><span>serviços</span></li>
+        <li><b>+5.000</b><span>atendimentos</span></li>
+        <li><b>+1.000</b><span>clientes em 2026</span></li>
         <li><b>2017</b><span>desde</span></li>
-        <li><b>R$ 20</b><span>a partir de</span></li>
       </ul>
     </div>
     <figure class="owner">
@@ -860,6 +873,20 @@ h1,h2,h3{color:#f7f4ee}
     <span>MID FADE</span><span class="o">TAPER FADE</span><span>MOICANO</span><span class="o">PLATINADO</span><span>LUZES</span><span class="o">BARBOTERAPIA</span><span>DEGRADÊ NAVALHADO</span><span class="o">CORTE DO JACA</span>
   </div>
 </div>
+
+<!-- Números -->
+<section class="nums" aria-label="Números da Barbearia Marajoara">
+  <div class="wrap">
+    <p class="nums-kicker rv">Números que falam por nós</p>
+    <h2 class="nums-title rv">Confiança construída <span class="hl">cadeira a cadeira</span></h2>
+    <div class="nums-grid">
+      <div class="num rv" style="--d:.05s"><b class="hl" data-count="5000" data-prefix="+">+5.000</b><span>atendimentos</span><small>desde 2017</small></div>
+      <div class="num num-hot rv" style="--d:.15s"><b class="hl" data-count="1000" data-prefix="+">+1.000</b><span>clientes satisfeitos</span><small>só em 2026</small></div>
+      <div class="num rv" style="--d:.25s"><b class="hl" data-count="200" data-prefix="+">+200</b><span>serviços</span><small>no cardápio da casa</small></div>
+      <div class="num rv" style="--d:.35s"><b class="hl" data-count="2017" data-nofmt>2017</b><span>de portas abertas</span><small>tradição no bairro</small></div>
+    </div>
+  </div>
+</section>
 
 <!-- Experiência -->
 <section class="sec" id="experiencia" style="background:linear-gradient(180deg,var(--ink),var(--ink-2) 40%,var(--ink))">
@@ -1020,7 +1047,7 @@ h1,h2,h3{color:#f7f4ee}
   <div class="wrap">
     <div class="legacy rv zoom">
       <div class="big hl">2017<small>desde</small></div>
-      <div><h3>Uma história escrita na tesoura</h3><p>São <b id="yearsTxt">9 anos</b> de portas abertas, muitos cortes, muitas histórias e uma clientela que virou família. A Marajoara cresceu com o bairro e continua com o mesmo compromisso do primeiro dia: você sair daqui melhor do que entrou.</p></div>
+      <div><h3>Uma história escrita na tesoura</h3><p>São <b id="yearsTxt">9 anos</b> de portas abertas, mais de 5.000 atendimentos, mais de 1.000 clientes satisfeitos só em 2026 e uma clientela que virou família. A Marajoara cresceu com o bairro e continua com o mesmo compromisso do primeiro dia: você sair daqui melhor do que entrou.</p></div>
       <a class="btn btn-ghost" href="#galeria">Ver a nossa galeria</a>
     </div>
   </div>
@@ -1350,7 +1377,7 @@ if (!reduce && matchMedia('(hover:hover)').matches) {
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return; io.unobserve(e.target);
     const el = e.target, end = +el.dataset.count, start = 'nofmt' in el.dataset ? end - 40 : 0, t0 = performance.now();
-    const step = t => { const p = Math.min(1, (t - t0) / 1400), v = start + (end - start) * (1 - Math.pow(1 - p, 3)); el.textContent = (el.dataset.prefix || '') + Math.round(v); if (p < 1) requestAnimationFrame(step); };
+    const step = t => { const p = Math.min(1, (t - t0) / 1400), v = start + (end - start) * (1 - Math.pow(1 - p, 3)); el.textContent = (el.dataset.prefix || '') + ('nofmt' in el.dataset ? Math.round(v) : Math.round(v).toLocaleString('pt-BR')); if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }), { threshold: .6 });
   els.forEach(el => io.observe(el));
@@ -1551,7 +1578,7 @@ const FAQ = [
   { id: 'pagamento', label: '💳 Pagamento', keys: ['pag', 'pix', 'cartao', 'debito', 'credito', 'dinheiro', 'parcel'],
     a: () => `Aceitamos <b>Pix e cartão</b> (débito e crédito)${nm()}. Qualquer dúvida é só chamar a gente. ${CTA(waAg(), 'Chamar no WhatsApp')}` },
   { id: 'historia', label: '🏆 Nossa história', keys: ['historia', 'desde', 'quando', 'anos', 'tempo de casa', 'dono', 'quem', 'fundador', 'familia'],
-    a: () => `A Barbearia Marajoara está de portas abertas desde <b>2017</b>: são ${anos} anos e mais de <b>200 serviços</b> cuidando do visual da galera com atendimento de casa e acabamento de respeito. Aqui cliente vira família 💈` },
+    a: () => `A Barbearia Marajoara está de portas abertas desde <b>2017</b>: são ${anos} anos, mais de <b>5.000 atendimentos</b> e, só em 2026, mais de <b>1.000 clientes satisfeitos</b> cuidando do visual da galera com atendimento de casa e acabamento de respeito. Aqui cliente vira família 💈` },
   { id: 'contato', label: '📲 Contato', keys: ['whats', 'zap', 'contato', 'telefone', 'ligar', 'falar', 'numero', 'atendente', 'humano', 'pessoa', 'insta'],
     a: () => `Fale com a gente pelo WhatsApp${CONFIG.whatsBarbearia ? ` <b>${telFmt(CONFIG.whatsBarbearia)}</b>` : ''}${CONFIG.instagram ? ` ou pelo ${A(CONFIG.instagram, 'Instagram')}` : ''}${nm()}. ${CTA(waAg(), 'Chamar no WhatsApp')}` }
 ];
