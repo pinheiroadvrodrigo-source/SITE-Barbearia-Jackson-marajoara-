@@ -1129,6 +1129,7 @@ const CONFIG = {
   instagram: "",
   // Endereço completo. Ex.: "Rua Tal, 123 - Bairro, Cidade - PA"
   endereco: "",
+  mapsUrl: "https://www.google.com/maps/place/Barbearia+Marajoara/data=!4m2!3m1!1s0x0:0x5287c98783c029f3",
   // Horário de funcionamento. Ex.: "Seg a Sáb · 9h às 20h"
   horarios: "",
   fundacao: 2017
@@ -1196,7 +1197,7 @@ const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const anos = Math.max(1, new Date().getFullYear() - CONFIG.fundacao);
 const waURL = msg => CONFIG.whatsBarbearia ? `https://wa.me/${CONFIG.whatsBarbearia}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
 const waLink = waURL('Olá! Vim pelo site da Barbearia Marajoara e quero agendar um horário.');
-const mapsLink = CONFIG.endereco
+const mapsLink = CONFIG.mapsUrl ? CONFIG.mapsUrl : CONFIG.endereco
   ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(CONFIG.endereco)}`
   : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Barbearia Marajoara')}`;
 document.querySelectorAll('[data-wa]').forEach(a => { a.href = waLink; a.target = '_blank'; a.rel = 'noopener'; });
@@ -1208,7 +1209,7 @@ document.querySelectorAll('[data-ig]').forEach(a => {
 });
 if (CONFIG.instagram) { const h = CONFIG.instagram.replace(/\/+$/, '').split('/').pop(); document.getElementById('igTxt').textContent = '@' + h; }
 document.getElementById('mapLink').href = mapsLink;
-document.getElementById('addr').textContent = CONFIG.endereco || 'Chama no WhatsApp que a gente te manda a localização certinha.';
+document.getElementById('addr').textContent = CONFIG.endereco || (CONFIG.mapsUrl ? 'Toque no mapa para abrir a Barbearia Marajoara no Google Maps e traçar sua rota.' : 'Chama no WhatsApp que a gente te manda a localização certinha.');
 document.getElementById('hours').textContent = CONFIG.horarios || 'Consulte os horários do dia pelo WhatsApp';
 if (CONFIG.endereco) document.getElementById('capAddr').textContent = CONFIG.endereco;
 document.getElementById('yearsTxt').textContent = anos + ' anos';
@@ -1473,7 +1474,7 @@ const FAQ = [
   { id: 'kids', label: '👦 Kids', keys: ['kid', 'crianca', 'filho', 'infantil', 'menino', 'bebe', 'pequeno', 'moleque'],
     a: () => `Atendemos a criançada sim! 🧒 Corte com paciência e estilo. Dá uma olhada no nosso catálogo de referências na seção <b>Kids</b> do site e mostre o modelo pro barbeiro. ${CTA(waURL('Olá! Vim pelo site da Barbearia Marajoara e quero agendar um corte kids.'), 'Agendar corte kids')}` },
   { id: 'endereco', label: '📍 Endereço', keys: ['onde', 'endereco', 'local', 'fica', 'chegar', 'rota', 'mapa', 'rua', 'bairro', 'localiza'],
-    a: () => CONFIG.endereco ? `Estamos na <b>${CONFIG.endereco}</b>. ${CTA(mapsLink, 'Abrir rota no Maps')}` : `Chama a gente no WhatsApp que mandamos a localização certinha pra você! ${CTA(waLink, 'Pedir localização')}` },
+    a: () => CONFIG.endereco ? `Estamos na <b>${CONFIG.endereco}</b>. ${CTA(mapsLink, 'Abrir rota no Maps')}` : (CONFIG.mapsUrl ? `A Barbearia Marajoara está no Google Maps! Toque abaixo para ver a localização e traçar a rota. ${CTA(mapsLink, '📍 Abrir no Google Maps')}` : `Chama a gente no WhatsApp que mandamos a localização certinha pra você! ${CTA(waLink, 'Pedir localização')}`) },
   { id: 'horarios', label: '🕐 Horários', keys: ['abre', 'fecha', 'funciona', 'aberto', 'domingo', 'sabado', 'segunda', 'feriado', 'expediente'],
     a: () => CONFIG.horarios ? `Funcionamos: <b>${CONFIG.horarios}</b>. Para garantir sua vaga, agende antes. ${CTA(waLink, 'Agendar')}` : `Os horários livres do dia a gente confirma pelo WhatsApp, rapidinho. ${CTA(waLink, 'Ver horários')}` },
   { id: 'pagamento', label: '💳 Pagamento', keys: ['pag', 'pix', 'cartao', 'debito', 'credito', 'dinheiro', 'parcel'],
