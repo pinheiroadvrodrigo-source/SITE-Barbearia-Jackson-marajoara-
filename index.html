@@ -736,6 +736,17 @@ h1,h2,h3{color:#f7f4ee}
 .space-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s}
 .space-main:hover .space-pic img{transform:scale(1.04)}
 .space-main .cap{position:static;margin:0;border:0;border-top:1px solid var(--line);border-radius:0 0 22px 22px;background:var(--ink-2)}
+
+/* ===== chatbot 50% menor ===== */
+.cb-launch{width:32px!important;height:32px!important;right:calc(env(safe-area-inset-right,0px) + 22px)!important}
+.cb-launch img{width:32px!important;height:32px!important;box-shadow:0 0 0 1.5px var(--ink),0 0 0 3px var(--gold),0 8px 18px -6px rgba(0,0,0,.9)!important}
+.cb-launch::before{inset:-4px;border-width:1.5px}
+.cb-launch .on{width:9px!important;height:9px!important;right:-1px!important;bottom:-1px!important;border-width:1.5px!important}
+.cb-launch .notif{min-width:14px!important;height:14px!important;font-size:.55rem!important;top:-5px!important;right:-6px!important;border-width:1.5px!important}
+.cb-teaser{top:calc(env(safe-area-inset-top,0px) + 120px)!important;right:calc(env(safe-area-inset-right,0px) + 8px)!important;font-size:8px!important;padding:1px 5px!important}
+.cb-teaser .dot{width:5px!important;height:5px!important}
+.cb{top:calc(env(safe-area-inset-top,0px) + 138px)}
+@media (max-width:520px){.cb-launch{top:calc(env(safe-area-inset-top,0px) + 76px)!important}.cb-teaser{top:calc(env(safe-area-inset-top,0px) + 112px)!important}}
 </style>
 </head>
 <body>
